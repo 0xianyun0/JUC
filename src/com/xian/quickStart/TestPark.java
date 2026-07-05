@@ -1,8 +1,5 @@
 package com.xian.quickStart;
 
-import javax.sound.midi.SoundbankResource;
-import java.util.Locale;
-import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.LockSupport;
 
 public class TestPark {

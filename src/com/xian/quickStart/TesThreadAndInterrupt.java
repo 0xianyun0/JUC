@@ -1,6 +1,7 @@
 package com.xian.quickStart;
 
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 
 public class TesThreadAndInterrupt {
     private static final Object lock = new Object();
@@ -12,6 +13,7 @@ public class TesThreadAndInterrupt {
             被打断线程会抛出InterruptException,并自动清除打断标志（false）,且会被唤醒开始执行。
         Interrupt 打断因synchronized 抢锁阻塞的线程时，interrupt 只更改中断标记，并不能让因抢锁而阻断的线程开始执行。
         Interrupt 打断正常执行的线程，只会更改目标线程的打断状态为true，并不会抛出异常。
+        Interrupt 打断被Park() 阻塞的线程，会直接唤醒目标线程，且目标线程的中断标记为true。
 
          */
         sleppThreadAndInterrupt();
@@ -21,6 +23,8 @@ public class TesThreadAndInterrupt {
         syncThreadAndInterrupt();
         System.out.println("=============================");
         instanceInterruptAndStaticInterrupt();
+        System.out.println("=============================");
+        parkThreadAndInterrupt();
     }
 
     private static void sleppThreadAndInterrupt() throws InterruptedException {
@@ -95,5 +99,23 @@ public class TesThreadAndInterrupt {
         System.out.println(Thread.interrupted() + "Thread.interrupted()");
         // 再次查询已经被清空
         System.out.println("再次isInterrupted() = " + Thread.currentThread().isInterrupted());
+    }
+
+    private static void parkThreadAndInterrupt() throws InterruptedException {
+        System.out.println("MainThread start");
+        Thread thread = new Thread(() -> {
+            System.out.println("subThread start");
+            System.out.println("\tbeforeParkInterruptIdentification:" + Thread.currentThread().isInterrupted());//false
+            LockSupport.park();
+            System.out.println("subThread is Interrupted");//false
+            System.out.println("\tafterParkInterruptIdentification:" + Thread.currentThread().isInterrupted());
+
+            System.out.println("subThread RE_execute");
+        });
+        thread.start();
+        TimeUnit.SECONDS.sleep(2);
+        System.out.println("MainThread interrupt subThread");
+        thread.interrupt();
+        System.out.println("\tMain:subinterruptIdentification:" + thread.isInterrupted());//true
     }
 }
